@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园网切换设置</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="settings.js"></script>
+</head>
+<body class="settings">
+  <header class="brand">
+    <img src="icon48.png" width="44" height="44" alt="">
+    <div><h1>校园网切换</h1><p class="network">ZCXY-JXQ</p></div>
+    <button id="portal" class="secondary">打开门户</button>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="portal-heading">
+      <h2 id="portal-heading">门户设置</h2>
+      <p>分别在登录前和登录后，读取浏览器中的门户标签页。</p>
+      <label for="tabs">门户标签页</label>
+      <div class="inline">
+        <select id="tabs"></select>
+        <button type="button" id="refresh" class="secondary">刷新列表</button>
+      </div>
+      <details id="login-panel" open>
+        <summary>登录页 <span id="login-indicator" class="tag"></span></summary>
+        <form id="login" class="page-form">
+          <div class="inline url-row"><p class="saved-path"></p><button type="button" class="secondary capture">读取页面</button></div>
+          <div class="mapping" hidden>
+            <label>账号输入框<select name="user" required></select></label>
+            <label>密码输入框<select name="password" required></select></label>
+            <label>登录按钮<select name="button" required></select></label>
+            <button class="primary">保存登录页</button>
+          </div>
+          <p class="feedback" role="status" hidden></p>
+        </form>
+      </details>
+      <details id="online-panel" open>
+        <summary>在线页 <span id="online-indicator" class="tag"></span></summary>
+        <form id="online" class="page-form">
+          <div class="inline url-row"><p class="saved-path"></p><button type="button" class="secondary capture">读取页面</button></div>
+          <div class="mapping" hidden>
+            <label>退出按钮<select name="button" required></select></label>
+            <button class="primary">保存在线页</button>
+          </div>
+          <p class="feedback" role="status" hidden></p>
+        </form>
+      </details>
+    </section>
+    <section class="panel" aria-labelledby="vault-heading">
+      <div class="inline"><h2 id="vault-heading">账号保险库</h2><button id="lock" class="text-button" hidden>锁定</button></div>
+      <form id="unlock" class="stack">
+        <p id="vault-help"></p>
+        <label for="phrase">保险库口令</label>
+        <input id="phrase" type="password" minlength="10" maxlength="128" required>
+        <button id="unlock-submit" class="primary">创建保险库</button>
+      </form>
+      <div id="vault" hidden>
+        <ul id="account-list" class="account-list"></ul>
+        <form id="new-account" class="stack">
+          <h3>添加账号</h3>
+          <label>显示名称<input name="name" required maxlength="40" placeholder="如 校园网主账号"></label>
+          <label>校园网账号<input name="user" required maxlength="128" autocapitalize="off" spellcheck="false"></label>
+          <label>校园网密码<input name="password" type="password" required maxlength="256" autocomplete="new-password"></label>
+          <button class="primary">保存账号</button>
+        </form>
+      </div>
+      <p id="vault-feedback" class="feedback" role="status" hidden></p>
+    </section>
+  </main>
+  <dialog id="delete-dialog">
+    <form method="dialog" class="stack">
+      <h2>移除账号？</h2>
+      <p id="delete-name"></p>
+      <div class="inline">
+        <button value="cancel" class="secondary">取消</button>
+        <button value="remove" class="danger">移除</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

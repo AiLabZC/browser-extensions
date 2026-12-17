@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "116",
+  "name": "BOSS直聘 JD 一键复制",
+  "short_name": "BOSS JD 复制",
+  "version": "1.0.0",
+  "description": "一键复制 BOSS直聘 职位 JD，自动解码加密薪资、去除隐藏水印与禁止选中限制，支持 Markdown / 纯文本 / 纯描述 / AI 简历匹配模板与复制历史。",
+  "permissions": ["storage", "clipboardWrite", "activeTab"],
+  "host_permissions": [
+    "https://www.zhipin.com/*",
+    "https://zhipin.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "BOSS直聘 JD 一键复制",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhipin.com/*",
+        "https://zhipin.com/*"
+      ],
+      "js": [
+        "core/jd-utils.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "copy-current-jd": {
+      "suggested_key": {
+        "default": "Alt+Shift+C",
+        "mac": "Alt+Shift+C"
+      },
+      "description": "一键复制当前 BOSS直聘 页面的职位 JD"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

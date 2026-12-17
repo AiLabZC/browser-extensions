@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园网切换</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <header class="brand">
+    <img src="icon48.png" width="36" height="36" alt="">
+    <div><h1>校园网切换</h1><p class="network">ZCXY-JXQ</p></div>
+    <button id="lock" class="text-button" hidden>锁定</button>
+  </header>
+  <main>
+    <section id="setup" class="empty" hidden>
+      <p>设置登录页和在线页后，即可从这里切换账号。</p>
+      <button id="start" class="primary">开始设置</button>
+    </section>
+    <form id="unlock" class="empty" hidden>
+      <label for="phrase">保险库口令</label>
+      <div class="inline">
+        <input id="phrase" type="password" maxlength="128" required>
+        <button class="primary">解锁</button>
+      </div>
+    </form>
+    <section id="accounts" hidden aria-labelledby="account-label">
+      <h2 id="account-label" class="section-label">已保存的账号</h2>
+      <ul id="account-list" class="account-list"></ul>
+      <p id="no-accounts" hidden>请在设置中添加账号。</p>
+    </section>
+    <p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+  </main>
+  <footer>
+    <button id="portal" class="text-button">打开门户</button>
+    <button id="manage" class="text-button">账号与门户设置</button>
+  </footer>
+</body>
+</html>

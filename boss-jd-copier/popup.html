@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BOSS直聘 JD 一键复制</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <img src="icons/icon32.png" alt="" class="brand-icon" />
+          <div>
+            <h1 class="brand-title">BOSS直聘 JD 复制</h1>
+            <p class="brand-sub">自动解码薪资 · 去水印 · 解除禁止选中</p>
+          </div>
+        </div>
+        <span class="kbd-badge" title="在 BOSS直聘页面按 Alt+C 快速复制">Alt+C</span>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="current" role="tab">当前职位</button>
+        <button type="button" class="tab-btn" data-tab="settings" role="tab">复制设置</button>
+        <button type="button" class="tab-btn" data-tab="history" role="tab">
+          最近记录 <span id="history-count" class="count-pill">0</span>
+        </button>
+      </nav>
+
+      <!-- Tab 1: Current Page JD -->
+      <section id="panel-current" class="panel is-active">
+        <div id="current-empty" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          </div>
+          <p id="empty-title" class="empty-title">当前标签页未检测到 BOSS直聘 JD</p>
+          <p class="empty-desc">打开 BOSS直聘职位列表页或职位详情页，即可一键复制清洗后的 JD。</p>
+          <button type="button" id="btn-open-boss" class="btn btn-secondary">前往 BOSS直聘</button>
+        </div>
+
+        <div id="current-content" class="hidden">
+          <div class="job-card">
+            <div class="job-card-head">
+              <h2 id="job-title" class="job-title"></h2>
+              <span id="job-salary" class="salary-badge"></span>
+            </div>
+            <div id="job-meta" class="job-meta"></div>
+          </div>
+
+          <div class="format-strip" id="quick-format-strip">
+            <button type="button" class="format-chip" data-format="markdown">Markdown</button>
+            <button type="button" class="format-chip" data-format="plain">纯文本</button>
+            <button type="button" class="format-chip" data-format="desc_only">仅描述</button>
+            <button type="button" class="format-chip" data-format="ai_prompt">AI 模板</button>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-head">
+              <span>复制内容预览</span>
+              <span id="preview-len" class="preview-len">0 字</span>
+            </div>
+            <pre id="preview-text" class="preview-text"></pre>
+          </div>
+
+          <button type="button" id="btn-copy-now" class="btn btn-primary">
+            一键复制当前 JD
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab 2: Settings -->
+      <section id="panel-settings" class="panel">
+        <div class="setting-group">
+          <div class="group-title">默认复制格式</div>
+          <div class="format-strip" id="settings-format-strip">
+            <button type="button" class="format-chip" data-format="markdown">Markdown</button>
+            <button type="button" class="format-chip" data-format="plain">纯文本</button>
+            <button type="button" class="format-chip" data-format="desc_only">仅描述</button>
+            <button type="button" class="format-chip" data-format="ai_prompt">AI 模板</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="group-title">包含内容字段</div>
+          <label class="toggle-row">
+            <span>职位基本信息（薪资、公司、城市/经验/学历）</span>
+            <input type="checkbox" id="opt-includeMeta" />
+          </label>
+          <label class="toggle-row">
+            <span>岗位标签与福利待遇</span>
+            <input type="checkbox" id="opt-includeTags" />
+          </label>
+          <label class="toggle-row">
+            <span>工作地址与招聘者信息</span>
+            <input type="checkbox" id="opt-includeBossAndAddress" />
+          </label>
+          <label class="toggle-row">
+            <span>公司介绍（独立详情页可用）</span>
+            <input type="checkbox" id="opt-includeCompanyIntro" />
+          </label>
+          <label class="toggle-row">
+            <span>职位链接（自动去除冗长参数）</span>
+            <input type="checkbox" id="opt-includeUrl" />
+          </label>
+          <label class="toggle-row">
+            <span>解除页面禁止划词选中（user-select）</span>
+            <input type="checkbox" id="opt-unlockSelect" />
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="group-title-row">
+            <span class="group-title">AI 简历匹配模板前缀</span>
+            <button type="button" id="btn-reset-prompt" class="link-btn">恢复默认</button>
+          </div>
+          <textarea id="opt-aiPromptPrefix" class="prompt-input" rows="3"></textarea>
+        </div>
+      </section>
+
+      <!-- Tab 3: History -->
+      <section id="panel-history" class="panel">
+        <div class="history-toolbar">
+          <span class="history-hint">点击「复制」按当前格式重新复制</span>
+          <button type="button" id="btn-clear-history" class="link-btn danger">清空记录</button>
+        </div>
+        <div id="history-empty" class="empty-state compact hidden">
+          <p class="empty-title">暂无复制记录</p>
+          <p class="empty-desc">在 BOSS直聘复制过的 JD 会自动保存在本地，方便多岗位对比。</p>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+
+      <div id="status-bar" class="status-bar"></div>
+    </div>
+
+    <script src="core/jd-utils.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

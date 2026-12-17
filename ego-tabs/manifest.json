@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "116",
+  "name": "Ego Tabs — 标签减负与自动归档",
+  "short_name": "Ego Tabs",
+  "version": "1.1.0",
+  "description": "智能清理闲置标签页并保存至本地可搜索归档箱，按专注度或网站分类整理打开网页，彻底解决开太多忘关与难选择的痛点。",
+  "permissions": ["tabs", "tabGroups", "storage", "alarms", "favicon"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Ego Tabs — 标签减负与自动归档",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+T",
+        "mac": "Alt+Shift+T"
+      },
+      "description": "打开 Ego Tabs 快速选择与归档面板"
+    },
+    "stow-other-tabs": {
+      "suggested_key": {
+        "default": "Alt+Shift+W",
+        "mac": "Alt+Shift+W"
+      },
+      "description": "一键收拢当前窗口其余标签到任务会话"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

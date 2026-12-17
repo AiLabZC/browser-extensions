@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Ego Hub — 极简桌面新标签页",
+  "short_name": "Ego Hub",
+  "version": "1.0.0",
+  "description": "将新标签页打造成丝滑的手机桌面式快捷中心，支持自由拖拽缩放图标、文件夹聚合与自动获取网站图标。",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": ["storage", "favicon"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

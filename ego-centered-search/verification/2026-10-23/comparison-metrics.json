@@ -1,0 +1,89 @@
+{
+  "version": "1.5.0",
+  "date": "2026-10-23",
+  "method": "Actual Computer Use captures; ICC normalized to sRGB; 7×7 median samples in four flat color interiors. JPEG captures and different scaling are not a lossless pixel comparison.",
+  "source_image_aspect": 2,
+  "overlay_image_aspect": 2,
+  "color_samples": [
+    {
+      "sample": "red",
+      "web_sRGB": [
+        232,
+        72,
+        81
+      ],
+      "overlay_sRGB": [
+        232,
+        72,
+        81
+      ],
+      "max_channel_difference": 0
+    },
+    {
+      "sample": "green",
+      "web_sRGB": [
+        35,
+        181,
+        132
+      ],
+      "overlay_sRGB": [
+        35,
+        181,
+        132
+      ],
+      "max_channel_difference": 0
+    },
+    {
+      "sample": "blue",
+      "web_sRGB": [
+        56,
+        130,
+        236
+      ],
+      "overlay_sRGB": [
+        56,
+        130,
+        234
+      ],
+      "max_channel_difference": 2
+    },
+    {
+      "sample": "yellow",
+      "web_sRGB": [
+        247,
+        187,
+        57
+      ],
+      "overlay_sRGB": [
+        247,
+        187,
+        57
+      ],
+      "max_channel_difference": 0
+    }
+  ],
+  "all_four_categories_visually_checked": true,
+  "interactive_widget": {
+    "initial": [
+      3,
+      4,
+      5
+    ],
+    "drag": [
+      3.3,
+      4,
+      5.19
+    ],
+    "number_enter": [
+      3.5,
+      4,
+      5.32
+    ],
+    "reset": [
+      3,
+      4,
+      5
+    ],
+    "real_source_matched": true
+  }
+}

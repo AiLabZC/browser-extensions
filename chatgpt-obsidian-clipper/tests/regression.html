@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>ChatGPT → Obsidian 选区复制回归测试</title>
+</head>
+<body>
+  <h1>选区复制回归测试</h1>
+  <pre id="results">正在运行…</pre>
+  <div id="fixture"></div>
+  <script>
+    // The tests exercise the real copy button without changing the system clipboard.
+    window.testClipboard = null;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text) => { window.testClipboard = text; } }
+    });
+  </script>
+  <script src="../content.js"></script>
+  <script src="regression.js"></script>
+</body>
+</html>

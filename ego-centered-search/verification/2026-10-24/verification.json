@@ -1,0 +1,77 @@
+{
+  "version": "1.6.0",
+  "date": "2026-10-24",
+  "checks_passed": 38,
+  "installed_and_reloaded": true,
+  "strict_signature": "passed",
+  "real_ui_verified": [
+    "code copy and clipboard paste content",
+    "SVG viewer at 100% and 200%",
+    "complete 2:1 image",
+    "image zoom and scroll",
+    "Escape returns to conversation"
+  ],
+  "thinking_disclosure": {
+    "regression": "passed",
+    "real_ui": "Thinking status appeared during generation; completed test replies did not expose an expandable summary. Live expansion is not marked as verified."
+  },
+  "color_samples": [
+    {
+      "color": "red",
+      "web": [
+        232,
+        72,
+        81
+      ],
+      "preview": [
+        231,
+        69,
+        80
+      ],
+      "max_channel_difference": 3
+    },
+    {
+      "color": "green",
+      "web": [
+        35,
+        181,
+        132
+      ],
+      "preview": [
+        44,
+        181,
+        133
+      ],
+      "max_channel_difference": 9
+    },
+    {
+      "color": "blue",
+      "web": [
+        56,
+        130,
+        236
+      ],
+      "preview": [
+        56,
+        130,
+        233
+      ],
+      "max_channel_difference": 3
+    },
+    {
+      "color": "yellow",
+      "web": [
+        247,
+        187,
+        57
+      ],
+      "preview": [
+        246,
+        187,
+        55
+      ],
+      "max_channel_difference": 2
+    }
+  ],
+  "method": "Actual Computer Use captures; JPEG originals preserved; ICC normalized to sRGB. Cropping and proportional resizing only. Flat-color samples do not prove whole-image pixel identity."
+}

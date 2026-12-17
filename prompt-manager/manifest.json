@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "网页大模型提示词管理器",
+  "version": "0.1.1",
+  "description": "在浏览器中管理并一键插入提示词，适配 ChatGPT、Claude、Gemini、DeepSeek 等网页大模型。",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "action": {
+    "default_title": "提示词管理器",
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "version": "1.6.1",
+  "checks_passed": 41,
+  "installed_and_reloaded": true,
+  "code": "Same real Python code; source token colors retained, exact whitespace tested",
+  "svg": "Actual geometry including labels fitted at 100%; 150% zoom and fit reset verified",
+  "capture_method": "Computer Use; original JPEG retained; PNG normalized to sRGB"
+}

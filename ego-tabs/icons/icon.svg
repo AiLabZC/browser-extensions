@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="#191918"/>
+  <rect x="6.5" y="6.5" width="115" height="115" rx="27.5" stroke="#31312E" stroke-width="1"/>
+  <!-- Stacked background tabs -->
+  <rect x="30" y="25" width="68" height="22" rx="7" fill="#2A2A28" stroke="#494844" stroke-width="1.5"/>
+  <rect x="24" y="39" width="80" height="26" rx="8" fill="#31312E" stroke="#5A5852" stroke-width="1.5"/>
+  <!-- Active tomato-accent tab card tucking into tray -->
+  <rect x="20" y="54" width="88" height="46" rx="11" fill="#222221" stroke="#494844" stroke-width="1.5"/>
+  <!-- Tray notch / archive pocket -->
+  <path d="M20 74H43C45.2 74 47 75.8 47 78V79C47 84 51 88 56 88H72C77 88 81 84 81 79V78C81 75.8 82.8 74 85 74H108V89C108 95.1 103.1 100 97 100H31C24.9 100 20 95.1 20 89V74Z" fill="#EEEEEC"/>
+  <!-- Active indicator pill -->
+  <rect x="34" y="62" width="60" height="6" rx="3" fill="#FF977D"/>
+</svg>

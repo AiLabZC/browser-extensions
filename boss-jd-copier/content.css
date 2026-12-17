@@ -1,0 +1,244 @@
+/* Unlock text selection on JD areas when enabled */
+html.bjd-unlock-select .job-detail-box,
+html.bjd-unlock-select .job-detail-body,
+html.bjd-unlock-select .job-detail-body .desc,
+html.bjd-unlock-select .job-sec-text,
+html.bjd-unlock-select .job-detail-section {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+/* Split button group in job header / op bar */
+.bjd-copy-group {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  z-index: 30;
+}
+
+.bjd-copy-group--split {
+  margin-left: 12px;
+  height: 28px;
+}
+
+.bjd-copy-group--split .bjd-dropdown {
+  left: 0;
+  right: auto;
+}
+
+.bjd-copy-group--standalone {
+  margin-right: 12px;
+  height: 45px;
+}
+
+.bjd-copy-btn,
+.bjd-copy-caret {
+  appearance: none;
+  border: 1px solid #00bebd;
+  background: #effcfb;
+  color: #009c9b;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.bjd-copy-group--split .bjd-copy-btn {
+  padding: 0 10px;
+  border-radius: 6px 0 0 6px;
+  font-size: 12.5px;
+}
+
+.bjd-copy-group--split .bjd-copy-caret {
+  padding: 0 6px;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+
+.bjd-copy-group--standalone .bjd-copy-btn {
+  padding: 0 16px;
+  border-radius: 10px 0 0 10px;
+  font-size: 15px;
+  background: rgba(0, 190, 189, 0.14);
+  color: #00d7c6;
+  border-color: rgba(0, 215, 198, 0.72);
+}
+
+.bjd-copy-group--standalone .bjd-copy-caret {
+  padding: 0 9px;
+  border-left: 1px solid rgba(0, 215, 198, 0.35);
+  border-radius: 0 10px 10px 0;
+  background: rgba(0, 190, 189, 0.14);
+  color: #00d7c6;
+  border-color: rgba(0, 215, 198, 0.72);
+}
+
+.bjd-copy-btn:hover,
+.bjd-copy-caret:hover {
+  background: #00bebd;
+  color: #ffffff;
+  border-color: #00bebd;
+}
+
+.bjd-copy-group--standalone .bjd-copy-btn:hover,
+.bjd-copy-group--standalone .bjd-copy-caret:hover {
+  background: #00bebd;
+  color: #ffffff;
+  border-color: #00bebd;
+}
+
+.bjd-copy-group.is-copied .bjd-copy-btn,
+.bjd-copy-group.is-copied .bjd-copy-caret {
+  background: #00a6a7;
+  color: #ffffff;
+  border-color: #00a6a7;
+}
+
+.bjd-copy-btn svg,
+.bjd-copy-caret svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Dropdown menu */
+.bjd-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 168px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+  padding: 5px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 9999;
+}
+
+.bjd-copy-group.is-open .bjd-dropdown {
+  display: flex;
+}
+
+.bjd-dropdown-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #1f2937;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bjd-dropdown-item:hover {
+  background: #effcfb;
+  color: #008c8b;
+}
+
+.bjd-dropdown-item.is-default::after {
+  content: "默认";
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e6f9f8;
+  color: #009c9b;
+}
+
+/* Inline mini button next to 职位描述 heading */
+.bjd-inline-desc-btn {
+  appearance: none;
+  margin-left: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #ccefed;
+  background: #f3fdfc;
+  color: #009c9b;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.bjd-inline-desc-btn:hover {
+  background: #00bebd;
+  border-color: #00bebd;
+  color: #ffffff;
+}
+
+.bjd-inline-desc-btn.is-copied {
+  background: #00a6a7;
+  border-color: #00a6a7;
+  color: #ffffff;
+}
+
+.bjd-inline-desc-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Floating toast notification */
+.bjd-toast {
+  position: fixed;
+  top: 22px;
+  right: 24px;
+  z-index: 2147483647;
+  max-width: 360px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: rgba(17, 24, 39, 0.92);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.bjd-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bjd-toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00d7c6;
+  flex-shrink: 0;
+}
+
+.bjd-toast.is-error .bjd-toast-dot {
+  background: #f87171;
+}

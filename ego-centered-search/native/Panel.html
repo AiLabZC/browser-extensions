@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data: https:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+  @font-face {
+    font-family: "Anthropic Sans";
+    src: url("fonts/anthropic-sans.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light dark;
+    --font-sans: "Anthropic Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+    /* Obsidian Claude Editorial — Light Translucent */
+    --surface: rgba(253, 253, 252, 0.78);
+    --surface-subtle: rgba(241, 240, 239, 0.68);
+    --surface-row-hover: rgba(33, 32, 28, 0.045);
+    --surface-row-active: rgba(202, 50, 20, 0.09);
+    --row-active-border: rgba(202, 50, 20, 0.24);
+    --text: #21201c;
+    --text-secondary: #63635e;
+    --muted: #82827c;
+    --placeholder: #9a9992;
+    --line: rgba(33, 32, 28, 0.09);
+    --highlight: #ca3214;
+    --chip: rgba(202, 50, 20, 0.09);
+    --chip-border: rgba(202, 50, 20, 0.24);
+    --query: #b32d12;
+    --error: #ca3214;
+    --specular: rgba(255, 255, 255, 0.72);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* Obsidian Claude Editorial — Dark Translucent */
+      --surface: rgba(25, 25, 24, 0.74);
+      --surface-subtle: rgba(38, 38, 36, 0.64);
+      --surface-row-hover: rgba(255, 250, 244, 0.055);
+      --surface-row-active: rgba(255, 151, 125, 0.13);
+      --row-active-border: rgba(255, 151, 125, 0.28);
+      --text: #eeeeec;
+      --text-secondary: #b5b3ad;
+      --muted: #86857e;
+      --placeholder: #7c7b74;
+      --line: rgba(238, 238, 236, 0.085);
+      --highlight: #ff977d;
+      --chip: rgba(255, 151, 125, 0.14);
+      --chip-border: rgba(255, 151, 125, 0.30);
+      --query: #ffab95;
+      --error: #ff977d;
+      --specular: rgba(255, 250, 245, 0.12);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: var(--font-sans);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    box-shadow: inset 0 0.5px 0 var(--specular);
+  }
+
+  /* Primary Search Bar */
+  .search {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 11px;
+    height: 76px;
+    padding: 0 20px;
+  }
+
+  .search > svg {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    stroke: var(--muted);
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 140ms ease, opacity 140ms ease;
+  }
+
+  #editor {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    font: 450 19px/28px var(--font-sans);
+    letter-spacing: -0.015em;
+    caret-color: var(--highlight);
+  }
+
+  input::placeholder { color: var(--placeholder); font-weight: 400; }
+  input::selection { color: var(--text); background: var(--chip); }
+  body.scoped input, body.completing input { color: var(--query); }
+  body.scoped #search-icon, body.completing #search-icon { display: none; }
+
+  #ghost {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    white-space: nowrap;
+    font: 450 19px/28px var(--font-sans);
+    letter-spacing: -0.015em;
+    color: var(--muted);
+  }
+
+  #typed { visibility: hidden; }
+  #suffix { opacity: 0.68; }
+  #ghost kbd { margin-left: 10px; }
+
+  kbd {
+    color: var(--muted);
+    font: 500 10.5px/17px var(--font-sans);
+    border: 0.5px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    padding: 0 5px;
+    white-space: nowrap;
+  }
+
+  #mode {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 10px 0 7px;
+    border: 0.5px solid var(--chip-border);
+    border-radius: 9px;
+    background: var(--chip);
+    color: var(--highlight);
+    font: 600 12.5px/18px var(--font-sans);
+    cursor: pointer;
+    transition: background 120ms ease, transform 120ms var(--ease-expo);
+  }
+
+  #mode:hover { background: var(--surface-row-active); }
+  #mode:active { transform: scale(0.96); }
+
+  .site-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 5px;
+  }
+
+  #mode:focus-visible { outline: 1.5px solid var(--highlight); outline-offset: 2px; }
+
+  #clear-btn {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 120ms ease, color 120ms ease, transform 120ms var(--ease-expo);
+  }
+
+  #clear-btn:hover { background: var(--surface-row-hover); color: var(--text); }
+  #clear-btn:active { transform: scale(0.9); }
+
+  /* Candidate List Dropdown */
+  #candidates {
+    position: relative;
+    flex-shrink: 0;
+    border-top: 0.5px solid var(--line);
+    padding: 7px 10px 8px;
+    max-height: 312px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #candidates::-webkit-scrollbar,
+  #chat-body::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  #candidates::-webkit-scrollbar-thumb,
+  #chat-body::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 999px;
+  }
+
+  #candidate-cursor {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 10px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface-row-active);
+    border: 0.5px solid var(--row-active-border);
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, height;
+    transition: transform 160ms var(--ease-expo), height 140ms var(--ease-expo), opacity 120ms ease;
+  }
+
+  #candidate-rows {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .candidate-row {
+    position: relative;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 100ms ease;
+  }
+
+  .candidate-row:hover:not(.is-active) {
+    background: var(--surface-row-hover);
+  }
+
+  .candidate-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--surface-subtle);
+    border: 0.5px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+    overflow: hidden;
+  }
+
+  .candidate-row.is-active .candidate-icon {
+    border-color: var(--row-active-border);
+    color: var(--highlight);
+  }
+
+  .candidate-icon img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  .candidate-icon svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .candidate-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .candidate-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .candidate-row.is-calc .candidate-title {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--highlight);
+  }
+
+  .candidate-title .hl {
+    color: var(--highlight);
+    font-weight: 600;
+  }
+
+  .candidate-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+  }
+
+  .candidate-fill {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 11px;
+    line-height: 16px;
+    cursor: pointer;
+    opacity: 0;
+    flex-shrink: 0;
+    transition: opacity 100ms ease, background 100ms ease, color 100ms ease;
+  }
+
+  .candidate-row:hover .candidate-fill,
+  .candidate-row.is-active .candidate-fill {
+    opacity: 0.9;
+  }
+
+  .candidate-fill:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+    opacity: 1;
+  }
+
+  .candidate-badge {
+    font-size: 10.5px;
+    line-height: 16px;
+    color: var(--muted);
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 0.5px solid var(--line);
+    background: var(--surface-subtle);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .candidate-row.is-active .candidate-badge {
+    color: var(--highlight);
+    border-color: var(--row-active-border);
+    background: var(--chip);
+  }
+
+  /* Footer Bar */
+  footer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 30px;
+    padding: 0 20px;
+    border-top: 0.5px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    user-select: none;
+  }
+
+  .footer-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #toast {
+    color: var(--highlight);
+    font-weight: 500;
+    animation: fadeSlideIn 140ms var(--ease-expo);
+  }
+
+  #error {
+    margin: 0;
+    padding: 8px 20px 10px;
+    border-top: 0.5px solid var(--line);
+    color: var(--error);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  /* ChatGPT Preview Surface */
+  #chat {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    border-top: 0.5px solid var(--line);
+  }
+
+  .chat-head {
+    display: flex;
+    flex-shrink: 0;
+    height: 36px;
+    gap: 8px;
+    align-items: center;
+    padding: 0 20px;
+    font-size: 11.5px;
+    color: var(--muted);
+    border-bottom: 0.5px solid var(--line);
+  }
+
+  .chat-head img { width: 16px; height: 16px; border-radius: 4px; }
+  #open-chat { margin-left: auto; border: 0; background: none; color: var(--highlight); font: inherit; font-weight: 500; cursor: pointer; }
+  #chat-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 10px 20px 18px; font-size: 13.5px; line-height: 1.65; overflow-wrap: anywhere; }
+  .chat-turn + .chat-turn { margin-top: 20px; }
+  .chat-author { font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+  .chat-turn.user .chat-copy { background: var(--chip); border: 0.5px solid var(--chip-border); border-radius: 12px; padding: 9px 13px; }
+  .chat-copy p { margin: 0 0 11px; }
+  .chat-copy p:last-child { margin-bottom: 0; }
+  .chat-copy :is(h1,h2,h3,h4) { font-size: 1.08em; line-height: 1.4; margin: 16px 0 8px; }
+  .chat-copy :is(ul,ol) { padding-left: 22px; margin: 9px 0; }
+  .chat-copy li { margin: 4px 0; }
+  .chat-copy pre { overflow: auto; padding: 12px; border: 0.5px solid var(--line); border-radius: 10px; background: var(--surface-subtle); font: 12px/1.6 var(--font-mono); }
+  .chat-copy code { font-family: var(--font-mono); font-size: 0.9em; white-space: pre-wrap; }
+  .chat-copy pre code { white-space: pre; }
+  .chat-copy blockquote { border-left: 2.5px solid var(--highlight); margin: 12px 0; padding-left: 13px; color: var(--text-secondary); }
+  .chat-copy table { display: block; max-width: 100%; border-collapse: collapse; overflow: auto; }
+  .chat-copy :is(th,td) { border: 0.5px solid var(--line); padding: 6px 10px; text-align: left; }
+  .chat-copy img { max-width: 100%; max-height: 340px; object-fit: contain; border-radius: 8px; }
+  .chat-copy :is(svg,math) { max-width: 100%; }
+  .chat-copy svg { display: block; width: 100%; height: auto; max-height: 320px; overflow: visible; }
+  .chat-copy math[display="block"] { display: block; overflow: auto; padding: 10px 0; }
+  .chat-copy a { color: var(--highlight); }
+  .chat-copy .thinking-label,.chat-copy summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+  .chat-copy details { border: 0.5px solid var(--line); border-radius: 9px; padding: 9px 11px; margin: 10px 0; background: var(--surface-subtle); }
+
+  .ego-widget { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(190px, 0.8fr); gap: 0 18px; margin: 12px 0; padding: 15px; border: 0.5px solid var(--line); border-radius: 12px; background: var(--surface-subtle); }
+  .ego-widget-equations { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
+  .ego-widget-equations math { font-size: 17px; }
+  .ego-widget-row { display: grid; grid-template-columns: 28px minmax(100px, 1fr) 76px; align-items: center; gap: 12px; margin: 10px 0; }
+  .ego-widget-row input[type=range] { appearance: auto; accent-color: var(--highlight); width: 100%; height: 24px; margin: 0; padding: 0; }
+  .ego-widget-row input[type=number] { width: 76px; border: 0.5px solid var(--line); border-radius: 7px; padding: 4px 7px; font: 14px/22px var(--font-mono); color: var(--text); background: var(--surface); }
+  .ego-widget button { display: block; border: 0.5px solid var(--line); border-radius: 7px; padding: 5px 10px; background: var(--chip); color: var(--highlight); font: 12px var(--font-sans); cursor: pointer; margin: 10px 0; }
+  .ego-widget-figure { grid-column: 2; grid-row: 2; height: 210px; display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; }
+  .ego-widget-figure svg { height: 100%; width: 100%; max-height: 180px; max-width: 100%; }
+  @media (max-width: 600px) { .ego-widget { grid-template-columns: 1fr; } .ego-widget-figure { grid-column: 1; grid-row: 3; height: 210px; } }
+  .ego-disclosure { margin: 10px 0; border: 0.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .ego-disclosure-toggle { width: 100%; border: 0; padding: 10px 12px; background: transparent; color: var(--muted); text-align: left; font: 12px/1.5 var(--font-sans); cursor: pointer; }
+  .ego-disclosure-toggle::before { content: '▸'; display: inline-block; margin-right: 8px; }
+  .ego-disclosure-toggle[aria-expanded=true]::before { content: '▾'; }
+  .ego-disclosure-body { padding: 0 12px 12px; }
+  .ego-codeblock { position: relative; margin: 12px 0; padding-top: 30px; border: 0.5px solid var(--line); border-radius: 10px; background: var(--surface-subtle); }
+  .ego-codeblock pre { margin: 0; border: 0; background: transparent; }
+  .ego-code-copy,.ego-media-open { border: 0; border-radius: 5px; background: transparent; color: var(--highlight); font: 11px/1.5 var(--font-sans); cursor: pointer; padding: 4px 7px; }
+  .ego-code-copy { position: absolute; top: 5px; right: 7px; }
+  .ego-media-inline { margin: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+  .ego-widget-figure .ego-media-inline { width: 100%; height: 100%; align-items: center; justify-content: center; margin: 0; }
+  .ego-widget-figure .ego-media-inline svg { min-height: 0; flex: 1; }
+  .ego-widget .ego-media-open { margin: 0; padding: 2px 5px; border: 0; background: transparent; font-size: 10px; }
+  .ego-media-inline :is(img,svg) { cursor: zoom-in; }
+  .ego-media-viewer { position: fixed; inset: 0; z-index: 20; padding: 14px; display: grid; grid-template-rows: 36px minmax(0, 1fr) 18px; gap: 8px; background: var(--surface); }
+  .ego-media-header { display: flex; align-items: center; gap: 7px; }
+  .ego-media-header strong { margin-right: auto; color: var(--text); font-size: 13px; font-weight: 500; }
+  .ego-media-header button { border: 0.5px solid var(--line); border-radius: 6px; background: var(--chip); color: var(--highlight); padding: 5px 9px; font: 11px var(--font-sans); cursor: pointer; }
+  .ego-media-stage { min-height: 0; overflow: auto; border: 0.5px solid var(--line); border-radius: 10px; background: var(--surface-subtle); }
+  .ego-media-sheet { display: grid; place-items: center; width: max-content; min-width: 100%; min-height: 100%; }
+  .ego-media-sheet > :is(img,svg) { display: block; max-width: none; max-height: none; object-fit: contain; }
+  .ego-media-note,.ego-media-zoom { color: var(--muted); font: 10px/18px var(--font-sans); }
+  .ego-media-note { text-align: center; }
+  .ego-code-copy:focus-visible,.ego-media-open:focus-visible,.ego-media-header button:focus-visible,.ego-disclosure-toggle:focus-visible { outline: 1.5px solid var(--highlight); outline-offset: -2px; }
+  .chat-placeholder { color: var(--muted); white-space: pre-wrap; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #mode { animation: appear 140ms var(--ease-expo); }
+    .candidate-row.is-new { animation: rowIn 140ms var(--ease-expo) both; }
+    @keyframes appear { from { opacity: 0; transform: translateX(-4px) scale(0.96); } to { opacity: 1; transform: none; } }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #candidate-cursor, #mode, .candidate-row { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div class="search">
+  <svg id="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+  <img id="preview-icon" class="site-icon" alt="" hidden>
+  <button id="mode" type="button" hidden aria-label="退出站内搜索"><img id="mode-icon" class="site-icon" alt=""><span id="mode-name"></span></button>
+  <div id="editor">
+    <input id="query" type="text" placeholder="搜索或输入网址" aria-label="搜索或输入网址" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint" aria-controls="candidate-rows">
+    <div id="ghost" hidden aria-hidden="true"><span id="typed"></span><span id="suffix"></span><kbd>tab</kbd></div>
+  </div>
+  <button id="clear-btn" type="button" hidden aria-label="清空输入">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <kbd>esc</kbd>
+</div>
+
+<p id="error" role="alert" hidden></p>
+
+<div id="candidates" hidden>
+  <div id="candidate-cursor" aria-hidden="true"></div>
+  <div id="candidate-rows" role="listbox" aria-label="搜索候选"></div>
+</div>
+
+<section id="chat" aria-label="ChatGPT 对话预览" hidden>
+  <div class="chat-head"><img src="icons/chatgpt.png" alt=""><span>ChatGPT</span><span id="chat-status" role="status"></span><button id="open-chat" type="button">在网页中查看 ↗</button></div>
+  <div id="chat-body" tabindex="0"></div>
+</section>
+
+<footer>
+  <span id="hint" aria-live="polite">c + Tab · ChatGPT　b + Tab · B 站</span>
+  <span class="footer-right">
+    <span id="toast" hidden></span>
+    <span id="action-hint">↵ 搜索</span>
+  </span>
+</footer>
+
+<script src="input-model.js"></script>
+<script src="candidates.js"></script>
+<script src="purify.min.js"></script>
+<script src="morphdom.min.js"></script>
+<script src="chat-view.js"></script>
+<script>
+  const { MODES, completionFor, resolveInput } = EgoSearchInput;
+  const input = document.querySelector('#query');
+  const chip = document.querySelector('#mode');
+  const ghost = document.querySelector('#ghost');
+  const hint = document.querySelector('#hint');
+  const error = document.querySelector('#error');
+  const chat = document.querySelector('#chat');
+  const chatBody = document.querySelector('#chat-body');
+  const clearBtn = document.querySelector('#clear-btn');
+  const candidatesEl = document.querySelector('#candidates');
+  const cursorEl = document.querySelector('#candidate-cursor');
+  const rowsEl = document.querySelector('#candidate-rows');
+  const toastEl = document.querySelector('#toast');
+  const actionHintEl = document.querySelector('#action-hint');
+  const searchIconEl = document.querySelector('#search-icon');
+  const previewIconEl = document.querySelector('#preview-icon');
+  const modeIconEl = document.querySelector('#mode-icon');
+  const modeNameEl = document.querySelector('#mode-name');
+  const typedEl = document.querySelector('#typed');
+  const suffixEl = document.querySelector('#suffix');
+  const chatStatusEl = document.querySelector('#chat-status');
+  const openChatBtn = document.querySelector('#open-chat');
+
+  let mode = null;
+  let composing = false;
+  let busy = false;
+  let token = 0;
+  let layoutFrame = 0;
+  let needCursorSync = false;
+  let lastReportedHeight = -1;
+  let lastCandidatesSig = '';
+
+  let candidates = [];
+  let activeIndex = 0;
+  let remoteSuggestions = [];
+  let history = [];
+  let suggestRequestId = 0;
+  let suggestTimer = 0;
+  let toastTimer = 0;
+  let hadVisibleCandidates = false;
+  const glyphTemplates = Object.create(null);
+
+  const send = message => window.webkit.messageHandlers.ego.postMessage(message);
+
+  function showToast(text) {
+    if (!toastEl || typeof setTimeout !== 'function') return;
+    clearTimeout(toastTimer);
+    toastEl.textContent = text;
+    toastEl.hidden = false;
+    toastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+    }, 1400);
+  }
+
+  function createKindGlyphSvg(kind) {
+    if (glyphTemplates[kind]) return glyphTemplates[kind].cloneNode(true);
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const paths = {
+      url: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z', 'M2 12h20', 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z'],
+      site: ['M7 17 17 7', 'M8 7h9v9'],
+      calc: ['M5 7h14', 'M5 17h14', 'M8 3v8', 'M12 13v8'],
+      history: ['M12 8v4l3 2', 'M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5'],
+      suggest: ['M12 3v3', 'M12 18v3', 'M4.93 4.93l2.12 2.12', 'M16.95 16.95l2.12 2.12', 'M3 12h3', 'M18 12h3'],
+      search: ['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z', 'm16 16 4 4'],
+    };
+    const list = paths[kind] || paths.search;
+    for (const d of list) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    }
+    glyphTemplates[kind] = svg;
+    return svg.cloneNode(true);
+  }
+
+  function updateCursor() {
+    if (!cursorEl || !rowsEl || !candidatesEl || candidatesEl.hidden || !rowsEl.children) {
+      if (cursorEl) cursorEl.style.opacity = '0';
+      return;
+    }
+    const row = rowsEl.children[activeIndex];
+    if (!row) {
+      cursorEl.style.opacity = '0';
+      return;
+    }
+    const top = row.offsetTop || 0;
+    const height = row.offsetHeight || 40;
+    cursorEl.style.height = `${height}px`;
+    cursorEl.style.transform = `translate3d(0, ${top}px, 0)`;
+    cursorEl.style.opacity = '1';
+  }
+
+  function scheduleLayoutSync(withCursor = false) {
+    if (withCursor) needCursorSync = true;
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(() => {
+      if (needCursorSync) {
+        needCursorSync = false;
+        updateCursor();
+      }
+      const errH = error.hidden ? 0 : (error.offsetHeight || 0);
+      const candH = candidatesEl && !candidatesEl.hidden
+        ? Math.min(312, candidatesEl.scrollHeight || (candidates.length * 42 + 16))
+        : 0;
+      const chatH = chat.hidden
+        ? 0
+        : 36 + Math.min(380, Math.max(112, chatBody.scrollHeight));
+      const nextHeight = 106 + errH + candH + chatH;
+      if (nextHeight !== lastReportedHeight) {
+        lastReportedHeight = nextHeight;
+        send({ type: 'layout', token, height: nextHeight });
+      }
+    });
+  }
+
+  function reportHeight() {
+    scheduleLayoutSync(false);
+  }
+
+  function setActiveIndex(nextIdx) {
+    if (!candidates.length) {
+      activeIndex = 0;
+      return;
+    }
+    activeIndex = ((nextIdx % candidates.length) + candidates.length) % candidates.length;
+    if (rowsEl?.children) {
+      for (let i = 0; i < rowsEl.children.length; i += 1) {
+        const row = rowsEl.children[i];
+        const on = i === activeIndex;
+        row.classList?.toggle('is-active', on);
+        row.setAttribute?.('aria-selected', on ? 'true' : 'false');
+        if (on) {
+          row.scrollIntoView?.({ block: 'nearest' });
+        }
+      }
+    }
+    const cur = candidates[activeIndex];
+    if (cur) {
+      input.setAttribute?.('aria-activedescendant', `ego-cand-${activeIndex}`);
+      if (actionHintEl) {
+        actionHintEl.textContent = cur.kind === 'calc' ? '↵ 复制结果' : cur.kind === 'mode' ? 'Tab / ↵ 切换' : '↵ 打开';
+      }
+    }
+    updateCursor();
+  }
+
+  function renderCandidates() {
+    if (!candidatesEl) return;
+    if (!globalThis.EgoSearchCandidates || !rowsEl || typeof document.createElement !== 'function') {
+      candidates = [];
+      lastCandidatesSig = '';
+      candidatesEl.hidden = true;
+      hadVisibleCandidates = false;
+      return;
+    }
+
+    const raw = (composing || busy) ? '' : input.value;
+    candidates = raw.trim()
+      ? globalThis.EgoSearchCandidates.buildCandidates({
+          input: raw,
+          mode,
+          remoteSuggestions,
+          history,
+          maxTotal: 7,
+        })
+      : [];
+
+    if (!candidates.length) {
+      lastCandidatesSig = '';
+      candidatesEl.hidden = true;
+      rowsEl.replaceChildren();
+      hadVisibleCandidates = false;
+      activeIndex = 0;
+      if (cursorEl) cursorEl.style.opacity = '0';
+      input.setAttribute?.('aria-activedescendant', '');
+      return;
+    }
+
+    if (activeIndex >= candidates.length) {
+      activeIndex = 0;
+    }
+
+    const queryStr = raw.trim();
+    const sig = `${queryStr}\0${mode || ''}\0` +
+      candidates.map(c => `${c.kind}:${c.title}:${c.subtitle || ''}:${c.badge || ''}`).join('\u0001');
+    if (sig === lastCandidatesSig && !candidatesEl.hidden) {
+      setActiveIndex(activeIndex);
+      return;
+    }
+    lastCandidatesSig = sig;
+
+    const animateRows = !hadVisibleCandidates;
+    const frag = document.createDocumentFragment();
+
+    candidates.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = `ego-cand-${idx}`;
+      btn.role = 'option';
+      btn.setAttribute('aria-selected', idx === activeIndex ? 'true' : 'false');
+      btn.className = [
+        'candidate-row',
+        idx === activeIndex ? 'is-active' : '',
+        item.kind === 'calc' ? 'is-calc' : '',
+        animateRows ? 'is-new' : '',
+      ].filter(Boolean).join(' ');
+      if (animateRows) {
+        btn.style.animationDelay = `${Math.min(idx, 5) * 18}ms`;
+      }
+      btn.dataset.index = String(idx);
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'candidate-icon';
+      if (item.icon) {
+        const img = document.createElement('img');
+        img.src = item.icon;
+        img.alt = '';
+        iconWrap.appendChild(img);
+      } else {
+        iconWrap.appendChild(createKindGlyphSvg(item.kind));
+      }
+
+      const main = document.createElement('span');
+      main.className = 'candidate-main';
+
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'candidate-title';
+      if (item.kind === 'calc' || item.kind === 'mode') {
+        titleSpan.textContent = item.title;
+      } else {
+        const parts = globalThis.EgoSearchCandidates.highlightMatch(item.title, queryStr);
+        if (parts.match) {
+          if (parts.before) titleSpan.append(document.createTextNode(parts.before));
+          const hl = document.createElement('span');
+          hl.className = 'hl';
+          hl.textContent = parts.match;
+          titleSpan.append(hl);
+          if (parts.after) titleSpan.append(document.createTextNode(parts.after));
+        } else {
+          titleSpan.textContent = item.title;
+        }
+      }
+      main.appendChild(titleSpan);
+
+      if (item.subtitle) {
+        const subSpan = document.createElement('span');
+        subSpan.className = 'candidate-sub';
+        subSpan.textContent = item.subtitle;
+        main.appendChild(subSpan);
+      }
+
+      btn.append(iconWrap, main);
+
+      if ((item.kind === 'suggest' || item.kind === 'history') && item.submitQuery) {
+        const fillBtn = document.createElement('span');
+        fillBtn.className = 'candidate-fill';
+        fillBtn.title = '填入搜索框';
+        fillBtn.textContent = '↖';
+        fillBtn.setAttribute('data-fill-index', String(idx));
+        btn.appendChild(fillBtn);
+      }
+
+      if (item.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'candidate-badge';
+        badge.textContent = item.badge;
+        btn.appendChild(badge);
+      }
+
+      frag.appendChild(btn);
+    });
+
+    rowsEl.replaceChildren(frag);
+    candidatesEl.hidden = false;
+    hadVisibleCandidates = true;
+    needCursorSync = true;
+  }
+
+  function scheduleSuggest() {
+    if (typeof clearTimeout === 'function') {
+      clearTimeout(suggestTimer);
+    }
+    const trimmed = input.value.trim();
+    if (!trimmed || mode === 'c' || composing || !globalThis.EgoSearchCandidates) {
+      suggestRequestId += 1;
+      if (remoteSuggestions.length) {
+        remoteSuggestions = [];
+      }
+      return;
+    }
+    if (globalThis.EgoSearchCandidates.looksLikeUrl(trimmed)) {
+      suggestRequestId += 1;
+      remoteSuggestions = [];
+      return;
+    }
+    if (typeof setTimeout !== 'function') return;
+    const reqId = ++suggestRequestId;
+    suggestTimer = setTimeout(() => {
+      send({
+        type: 'suggest',
+        query: trimmed,
+        mode: mode || null,
+        requestId: reqId,
+      });
+    }, 110);
+  }
+
+  function updateGhostVisibility() {
+    const completion = !mode && !composing && completionFor(input.value);
+    const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+    ghost.hidden = !completion || !atEnd;
+  }
+
+  function refresh() {
+    const site = mode && MODES[mode];
+    const completion = !mode && !composing && completionFor(input.value);
+    const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+    chip.hidden = !site;
+    searchIconEl.hidden = !!site || !!completion;
+    previewIconEl.hidden = !!site || !completion;
+    if (clearBtn) {
+      clearBtn.hidden = !input.value.length;
+    }
+    document.body.classList.toggle('scoped', !!site);
+    document.body.classList.toggle('completing', !!completion);
+    if (site) {
+      modeIconEl.src = site.icon;
+      modeNameEl.textContent = site.label;
+      chip.setAttribute('aria-label', `退出 ${site.label} 模式`);
+    }
+    ghost.hidden = !completion || !atEnd;
+    if (completion) {
+      typedEl.textContent = input.value;
+      previewIconEl.src = completion.icon;
+      suffixEl.textContent = completion.suffix;
+    }
+    input.placeholder = site ? (mode === 'c' ? '输入问题，回车发送' : '输入关键词，回车搜索') : '搜索或输入网址';
+    input.setAttribute('aria-label', site ? `${site.label}：${input.placeholder}` : '搜索或输入网址');
+
+    renderCandidates();
+
+    const curCand = candidates[activeIndex];
+    if (completion) {
+      hint.textContent = `Tab 补全 ${completion.label}`;
+    } else if (candidates.length > 0 && !candidatesEl?.hidden) {
+      hint.textContent = '↑↓ 选择 · Tab 填入 · Esc 收起';
+    } else if (site) {
+      hint.textContent = mode === 'c' ? '回车直接发送到 ChatGPT' : '回车直接搜索 B 站';
+    } else {
+      hint.textContent = 'c + Tab · ChatGPT　b + Tab · B 站';
+    }
+
+    if (actionHintEl) {
+      if (curCand?.kind === 'calc') actionHintEl.textContent = '↵ 复制结果';
+      else if (curCand?.kind === 'mode') actionHintEl.textContent = 'Tab / ↵ 切换';
+      else if (site?.key === 'c') actionHintEl.textContent = '↵ 发送';
+      else actionHintEl.textContent = '↵ 搜索';
+    }
+
+    scheduleLayoutSync(needCursorSync);
+  }
+
+  function enterMode(key, query = '') {
+    send({ type: 'mode-change', mode: key });
+    mode = key;
+    input.value = query;
+    busy = false;
+    activeIndex = 0;
+    remoteSuggestions = [];
+    suggestRequestId += 1;
+    refresh();
+    scheduleSuggest();
+    input.focus();
+  }
+
+  function executeCandidate(item) {
+    if (!item) {
+      submit();
+      return;
+    }
+    if (item.kind === 'calc') {
+      send({ type: 'copy', text: item.copyValue });
+      showToast(`已复制 ${item.copyValue}`);
+      return;
+    }
+    if (item.kind === 'mode') {
+      enterMode(item.modeKey);
+      return;
+    }
+    if (busy || composing) return;
+    const submitQuery = (item.submitQuery || '').trim();
+    if (!submitQuery) return;
+
+    busy = true;
+    const submitMode = item.submitMode || null;
+    if (submitMode !== 'c') {
+      send({
+        type: 'record-history',
+        query: submitQuery,
+        subtitle: item.subtitle || '',
+        mode: submitMode,
+      });
+    }
+    send({ type: 'submit', query: submitQuery, mode: submitMode });
+
+    remoteSuggestions = [];
+    candidates = [];
+    activeIndex = 0;
+    if (candidatesEl) candidatesEl.hidden = true;
+    hadVisibleCandidates = false;
+    if (submitMode === 'c' || mode === 'c') {
+      input.value = '';
+    }
+    refresh();
+  }
+
+  window.completeMode = () => {
+    if (componentUI.focusNext?.()) return;
+    if (document.activeElement !== input && chatBody.contains?.(document.activeElement)) {
+      const controls = [...chatBody.querySelectorAll('input:not([disabled]),button,summary,a[href]')];
+      const index = controls.indexOf(document.activeElement);
+      (controls[index + 1] || input).focus();
+      return;
+    }
+    const completion = !composing && !mode && completionFor(input.value);
+    if (completion) {
+      enterMode(completion.key);
+      return;
+    }
+    if (candidates.length > 0 && !candidatesEl?.hidden) {
+      const item = candidates[activeIndex];
+      if (item?.kind === 'mode') {
+        enterMode(item.modeKey);
+        return;
+      }
+      if (item?.submitQuery && activeIndex > 0) {
+        input.value = item.submitQuery;
+        activeIndex = 0;
+        remoteSuggestions = [];
+        refresh();
+        scheduleSuggest();
+        input.focus();
+        return;
+      }
+    }
+    input.focus();
+  };
+
+  const componentUI = EgoChatView.bind(chatBody, send);
+  const chatPackets = EgoChatView.receiver(snapshot => {
+    chat.hidden = false;
+    const labels = {
+      sending: '正在发送…',
+      waiting: '等待回复…',
+      streaming: '正在思考或回复…',
+      complete: '回复完成',
+      'send-failed': '自动发送未完成，请在网页检查',
+      'too-large': '内容过长，请在网页查看完整对话',
+      closed: '原标签页已关闭',
+    };
+    chatStatusEl.textContent = labels[snapshot.status] || '';
+    EgoChatView.render(chatBody, snapshot);
+    if (!snapshot.turns?.length) {
+      const placeholder = document.createElement('p');
+      placeholder.className = 'chat-placeholder';
+      placeholder.textContent = `${snapshot.query || ''}\n\n等待网页中的回复…`;
+      chatBody.replaceChildren(placeholder);
+    }
+    busy = false;
+    reportHeight();
+  });
+
+  openChatBtn.addEventListener('click', () => send({ type: 'open-chat' }));
+  chatBody.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href]');
+    if (link) {
+      event.preventDefault();
+      send({ type: 'open-link', url: link.href });
+    }
+  });
+  chatBody.addEventListener('toggle', reportHeight, true);
+  chatBody.addEventListener('load', reportHeight, true);
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      busy = false;
+      activeIndex = 0;
+      remoteSuggestions = [];
+      suggestRequestId += 1;
+      refresh();
+      input.focus();
+    });
+  }
+
+  if (rowsEl) {
+    rowsEl.addEventListener('mousedown', event => {
+      event.preventDefault();
+    });
+    rowsEl.addEventListener('click', event => {
+      const fillTarget = event.target.closest?.('[data-fill-index]');
+      if (fillTarget) {
+        const idx = Number(fillTarget.dataset.fillIndex);
+        const item = candidates[idx];
+        if (item?.submitQuery) {
+          input.value = item.submitQuery;
+          activeIndex = 0;
+          remoteSuggestions = [];
+          refresh();
+          scheduleSuggest();
+          input.focus();
+        }
+        return;
+      }
+      const row = event.target.closest?.('.candidate-row');
+      if (!row) return;
+      const idx = Number(row.dataset.index);
+      const item = candidates[idx];
+      if (!item) return;
+      setActiveIndex(idx);
+      executeCandidate(item);
+    });
+  }
+
+  function submit() {
+    if (busy || composing || !input.value.trim()) return;
+    busy = true;
+    const rawQuery = input.value;
+    if (mode !== 'c') {
+      send({
+        type: 'record-history',
+        query: rawQuery.trim(),
+        subtitle: mode === 'b' ? '在 B 站搜索' : '默认搜索引擎',
+        mode: mode || null,
+      });
+    }
+    send({ type: 'submit', query: rawQuery, mode });
+    remoteSuggestions = [];
+    candidates = [];
+    activeIndex = 0;
+    if (candidatesEl) candidatesEl.hidden = true;
+    hadVisibleCandidates = false;
+    if (mode === 'c') {
+      input.value = '';
+      refresh();
+    } else {
+      reportHeight();
+    }
+  }
+
+  input.addEventListener('input', () => {
+    busy = false;
+    error.hidden = true;
+    activeIndex = 0;
+    if (!composing) {
+      const parsed = resolveInput(input.value, mode);
+      if (parsed?.mode && !mode) {
+        enterMode(parsed.mode, parsed.query);
+        return;
+      }
+    }
+    if (!input.value.trim()) {
+      remoteSuggestions = [];
+    }
+    refresh();
+    scheduleSuggest();
+  });
+
+  input.addEventListener('compositionstart', () => { composing = true; refresh(); });
+  input.addEventListener('compositionend', () => {
+    composing = false;
+    const parsed = resolveInput(input.value, mode);
+    if (parsed?.mode && !mode) {
+      enterMode(parsed.mode, parsed.query);
+    } else {
+      refresh();
+      scheduleSuggest();
+    }
+  });
+  input.addEventListener('click', updateGhostVisibility);
+  input.addEventListener('keyup', event => {
+    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(event?.key)) {
+      updateGhostVisibility();
+    }
+  });
+
+  chip.addEventListener('click', () => {
+    mode = null;
+    activeIndex = 0;
+    remoteSuggestions = [];
+    refresh();
+    scheduleSuggest();
+    input.focus();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.isComposing || composing || event.keyCode === 229) return;
+    const completion = !mode && completionFor(input.value);
+    const hasCandidates = candidates.length > 0 && candidatesEl && !candidatesEl.hidden;
+
+    if (event.key === 'Escape' || (event.code === 'Space' && event.metaKey && event.shiftKey)) {
+      event.preventDefault();
+      send({ type: 'close' });
+    } else if ((event.key === 'ArrowDown' || (event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'n')) && hasCandidates && event.target === input) {
+      event.preventDefault();
+      setActiveIndex(activeIndex + 1);
+    } else if ((event.key === 'ArrowUp' || (event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'p')) && hasCandidates && event.target === input) {
+      event.preventDefault();
+      setActiveIndex(activeIndex - 1);
+    } else if ((event.key === 'Tab' || event.key === ' ') && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey && completion && event.target === input) {
+      event.preventDefault();
+      enterMode(completion.key);
+    } else if (event.key === 'Tab' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey && event.target === input && hasCandidates) {
+      event.preventDefault();
+      window.completeMode();
+    } else if (event.key === 'Backspace' && event.target === input && mode && !input.value) {
+      event.preventDefault();
+      const previous = mode;
+      mode = null;
+      input.value = previous;
+      activeIndex = 0;
+      remoteSuggestions = [];
+      refresh();
+    } else if (event.key === 'Enter' && event.target === input) {
+      event.preventDefault();
+      if (hasCandidates && candidates[activeIndex]) {
+        executeCandidate(candidates[activeIndex]);
+      } else {
+        submit();
+      }
+    }
+  });
+
+  window.receive = message => {
+    if (message.type === 'show') {
+      token = message.token || 0;
+      mode = null;
+      input.value = '';
+      composing = false;
+      busy = false;
+      candidates = [];
+      activeIndex = 0;
+      remoteSuggestions = [];
+      suggestRequestId += 1;
+      hadVisibleCandidates = false;
+      lastReportedHeight = -1;
+      lastCandidatesSig = '';
+      needCursorSync = false;
+      history = Array.isArray(message.history) ? message.history : [];
+      error.hidden = true;
+      chat.hidden = true;
+      if (toastEl) toastEl.hidden = true;
+      chatPackets.reset();
+      componentUI.reset();
+      refresh();
+      input.focus();
+      requestAnimationFrame(() => requestAnimationFrame(() => send({ type: 'painted', inputFocused: document.activeElement === input })));
+    } else if (message.type === 'suggest-results') {
+      if (message.requestId !== suggestRequestId) return;
+      remoteSuggestions = Array.isArray(message.suggestions) ? message.suggestions : [];
+      renderCandidates();
+      setActiveIndex(Math.min(activeIndex, Math.max(0, candidates.length - 1)));
+      scheduleLayoutSync(true);
+    } else if (message.type === 'chat-chunk') {
+      chatPackets.receive(message);
+    } else if (message.type === 'error') {
+      busy = false;
+      error.textContent = message.message;
+      error.hidden = false;
+      refresh();
+      input.focus();
+    }
+  };
+
+  window.addEventListener('focus', () => {
+    if (!componentUI.isMediaOpen?.()) input.focus();
+  });
+</script>
+</html>

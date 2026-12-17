@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Ego 居中搜索栏",
+  "version": "1.7.0",
+  "description": "在 Ego Lite 当前窗口上方，用 ⌥Space 呼出居中地址搜索栏。",
+  "permissions": [
+    "nativeMessaging",
+    "search"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "chatgpt-components.js",
+        "chatgpt-capture.js",
+        "chatgpt-submit.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "打开居中搜索栏（⌥Space）"
+  },
+  "commands": {
+    "open-search": {
+      "suggested_key": {
+        "default": "Alt+Space",
+        "mac": "Alt+Space"
+      },
+      "description": "打开居中搜索栏"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqPyFIuYfDQFGYOraKbrfPemKMp6s+zdfiqh/u0c8kRr/NgPsbdmXrBSIqkSPqDCUyfLotkVNQmmyeI73x8KurywY6dvp7PSscBaugmf97KV1PWlZ4Uog3JygwtWLDSRYw1oZt4cfvHobw7bPy6dglTu6UhZMRlyT3M6HcpaXf7fhf5ISvfdVWWLNDOneRFjnBl2D+uFj224xvZDZT84rc59Mvf9w5eGy5IWc++VjHbia4wbwzTB8eK5W6CN2eKSJODL8NiWVQRHrMQDtj4buEVEC5lCEjzQpRZQpeVnHreAYYw7LqVwjPj4GrszWH55arQe3Yiq7z4BvCeaNCyd6wQIDAQAB"
+}
